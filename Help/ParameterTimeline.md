@@ -95,9 +95,10 @@ SetAngleChannels(pattern)
 `Channels` lists every channel id. `AutoChannels` takes them from the target's custom parameters
 that the **Channels** pattern matches (by parameter or group name), while the timeline has none, or
 only automatic ones and no key yet; imported channels are never replaced. `ApplyChannels` (what the
-**Channels** parameter calls) adds the target parameters the pattern now matches and removes the
-automatic channels it no longer matches, with their values; channels added by hand stay, and nothing
-changes without a Target. `SetAngleChannels` makes the float channels matching a pattern (`Rx Ry Rz`, `R*`) angles
+**Channels** parameter calls) adds the target parameters the pattern now matches and sets aside the
+automatic channels it no longer matches (`Dormant` lists them): their values stay in the keys and come
+back when the pattern, or a drop, takes them again; channels added by hand stay, and nothing changes
+without a Target. `SetAngleChannels` makes the float channels matching a pattern (`Rx Ry Rz`, `R*`) angles
 and the rest linear, and unwraps the stored keys of each channel that turns angle so each takes the
 short way from the one before. What the **Angle Channels** parameter calls.
 
@@ -144,7 +145,9 @@ under an expression or an export is never written.
 
 **Record** (toggle): while on and the clock runs, channels moved from outside are sampled; turning it
 off stores them as keys of the active variant holding only those channels, within
-**Record Tolerance** of what was played, and they follow again.
+**Record Tolerance** of what was played, and they follow again. A pass replaces each recorded channel's
+keys over the span it recorded. When the clock goes back mid-take (a loop wrap, a seek), the pass so
+far is stored and plays back and a new one starts (overdub). Nothing records while Edit is on.
 
 ```python
 SyncExport(force=False)
@@ -230,7 +233,11 @@ stops at the start; Home moves the playhead to the start; Ctrl+L loops. The whee
 Ctrl+wheel zooms about the pointer; + / - zoom, Z zooms to the selected keys, X zooms back, W fits
 everything. Left / Right move the selected keys one grid step, Ctrl+D duplicates them after
 themselves, Ctrl+A selects every key, Delete removes the selection, Ctrl+1 to Ctrl+5 set the grid,
-Ctrl+K shows the key card. The [guide](../Documentation/ParameterTimeline.md#the-editor) has the mouse.
+Ctrl+K shows the key card. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
+history (the timeline with its Variant, Channels and Target, one step per frame of edits; memory only, cleared when
+the component reloads; compressed, undo + redo capped at 100 steps and 4 MB per component, oldest dropped first, an
+edit bigger than 4 MB not kept); Ctrl+Z /
+Ctrl+Y stay TouchDesigner's undo and do not touch it. The [guide](../Documentation/ParameterTimeline.md#the-editor) has the mouse.
 
 ```python
 OpenLook()
@@ -254,5 +261,10 @@ Carbon.
   holds.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by
   the first two columns, so Nexum's `cues` table works as a Markers DAT directly. A key anchored to a
-  marker the table no longer has is left out of playback and named on Status.
+  marker the table no longer has is left out of playback and named on Status; the graph's right-click
+  menu (empty space) re-anchors such keys to a marker, as `ReanchorKeys(old, new)` does.
+- A Target that rebuilds its custom parameters under the same names (a script destroying and
+  re-appending them) leaves those channels overridden; pulse Back to Timeline.
+- A drop with no Target sets it to the COMP that holds the dropped parameter (the operator's COMP for
+  a non-COMP operator; never one that holds the timeline), then adds it as a dropped channel.
 - Nothing cooks while the clock stands still. The editor graph redraws on edits only.

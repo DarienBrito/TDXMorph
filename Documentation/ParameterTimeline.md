@@ -82,7 +82,7 @@ Pulse **Open Editor** to see the timeline: your channels on the left, their curv
 
 The first time you bind a Target or store a key, the timeline takes its **channels** from the target: every writable number, toggle and menu custom parameter that **Channels** matches (`*`, all of them, by default). Floats interpolate; integers, toggles and menus step. To add more, drag parameters from any operator inside the Target onto the editor window.
 
-To drive only part of a COMP, set **Channels** to a pattern of parameter or group names, for example `Hue Size Pos` (`Pos` takes `Posx`, `Posy` and `Posz`). The rest of the COMP stays yours, for MIDI, another timeline or your hands. Changing it later adds the parameters it now matches and removes the ones it no longer matches, with their keyed values; parameters you dragged in stay.
+To drive only part of a COMP, set **Channels** to a pattern of parameter or group names, for example `Hue Size Pos` (`Pos` takes `Posx`, `Posy` and `Posz`). The rest of the COMP stays yours, for MIDI, another timeline or your hands. Changing it later adds the parameters it now matches and sets aside the ones it no longer matches: their keyed values stay in the keys (the status bar counts them) and come back when the pattern matches them again, or when you drag the parameter in. Parameters you dragged in stay.
 
 **Store Key** keys only what you moved since the timeline last wrote it (and anything not keyed yet), so a new key can hold just one parameter. Turn **Key All Channels** on to key every channel each time.
 
@@ -154,7 +154,7 @@ The same rig works for orbit setups: drive `Azimuth`, `Elevation` and `Distance`
 | cut | A hard cut: the channels this key holds jump at it instead of moving into it. |
 | values | One pose per variant. |
 
-**Markers.** A table of named positions. Columns are read by header when the first row has a `name` column and a `position`, `beat`, `beats`, `time` or `seconds` column; otherwise the first column is the name and the second the position. A key stored after a marker anchors to the last marker at or before it, so moving the marker moves the key. A key whose marker is no longer in the table is left out of playback, and Status names the marker.
+**Markers.** A table of named positions. Columns are read by header when the first row has a `name` column and a `position`, `beat`, `beats`, `time` or `seconds` column; otherwise the first column is the name and the second the position. A key stored after a marker anchors to the last marker at or before it, so moving the marker moves the key. A key whose marker is no longer in the table is left out of playback, and Status names the marker. To move such keys to a marker that is there (a renamed locator), right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker; each key keeps its offset.
 
 **Variants.** One list of keys, several takes of values. A key holds values per variant and may be missing from a variant. **Variant** picks the take that plays and the one you edit. A new timeline has one variant, `main`. Type a new name into **Variant** to make another: it starts as a copy of the variant you were on, so it plays the same until you store into it.
 
@@ -176,7 +176,7 @@ Before a channel's first key and after its last, its value holds. Channels belon
 
 Pulse **Open Editor**. The editor opens in its own window, which you can resize.
 
-- **Top bar:** Edit, play, stop, loop, the key buttons, variants, snap, record and settings.
+- **Top bar:** Edit, undo and redo, play, stop, loop, the key buttons, variants, snap, record and settings.
 - **Left:** the parameters this timeline moves, one row each, with their current value.
 - **Overview** (top right): the whole timeline in one strip. The box shows the part you are zoomed into. Its keys are only shown there; select and move keys in the graph.
 - **Loop lane:** the thin strip under the overview.
@@ -230,6 +230,7 @@ A key remembers what your parameters look like at one moment. The timeline moves
 | Right-click inside the selection | Delete them, or select none. |
 | **Ctrl+A** | Select every key. |
 | Click a single key, or empty space | Select just that key, or nothing. |
+| Undo / redo buttons (top bar) | Undo or redo the last timeline edit (keys, channels, variants, with the Variant, Channels and Target they had): one step per drag, drop or store. Greyed out when there is nothing to step. The history lasts until the component reloads, at most 100 steps and 4 MB (see `Undo()` under Public methods). **Ctrl+Z** / **Ctrl+Y** stay TouchDesigner's own undo and redo, for your network, even with the pointer over the editor. |
 
 ### One parameter at a time
 
@@ -334,9 +335,11 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 
 **Override.** Move a parameter the timeline writes from anywhere else (by hand, from a controller mapped with ControlMapper, from a script) and that channel stops following; the others keep playing. **Overridden** lists the channels that are. Storing a key releases what it stores.
 
-**Back to Timeline** (the pulse) hands every overridden channel back; the back arrow on a channel's row in the editor hands back that channel only. With **Glide** above 0, a float eases from where you left it to the timeline's value over that many seconds instead of jumping; touch it during the glide and it is overridden again. Integers, toggles and menus always snap, and nothing glides while **Write Pars** is off or **Edit** is on. Turning **Edit** off snaps too.
+**Back to Timeline** (the pulse) hands every overridden channel back; the back arrow on a channel's row in the editor hands back that channel only. With **Glide** above 0, a float eases from where you left it to the timeline's value over that many seconds instead of jumping; touch it during the glide and it is overridden again. Integers, toggles and menus always snap, and nothing glides while **Write Pars** is off or **Edit** is on. Turning **Edit** off snaps too. A target that rebuilds its custom parameters under the same names (a script that deletes and re-adds them) leaves those channels overridden; pulse **Back to Timeline**.
 
-**Record.** Turn **Record** on and play: every channel you move from outside while the clock runs is sampled, starting from where it was just before you touched it. Turn Record off and the takes become keys in the active variant, holding only those channels, thinned so that the motion stays within **Record Tolerance** (in the parameter's units) of what you played. The recorded channels then follow the timeline again. Nothing is stored for a channel you did not move, unless it was already overridden when Record started.
+**Record.** Turn **Record** on and play: every channel you move from outside while the clock runs is sampled, starting from where it was just before you touched it. Turn Record off and the takes become keys in the active variant, holding only those channels, thinned so that the motion stays within **Record Tolerance** (in the parameter's units) of what you played. The recorded channels then follow the timeline again. Nothing is stored for a channel you did not move, unless it was already overridden when Record started. Recording over keys replaces that parameter's keys over the stretch you recorded, and only there.
+
+**Overdub.** When the clock goes back during a take (the loop wraps, or you jump back), the pass so far is stored and plays back, and a new pass starts. Each pass replaces only what it recorded, so with the loop on you can build a part lap by lap. Record does nothing while **Edit** is on, and Status says so.
 
 ---
 
@@ -346,11 +349,13 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 
 | **Message** | **Fix** |
 |---|---|
-| `no Target: ...` | Set **Target** to the COMP whose custom parameters the timeline drives. |
+| `no Target: ...` | Set **Target** to the COMP whose custom parameters the timeline drives, or drop a parameter on the editor: with no Target, the drop sets it to the COMP that holds that parameter (never one that holds the timeline itself). |
+| `keys or envelope on missing marker ...` | Right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker they belong to now. |
+| `Record: Edit is on ...` | Turn **Edit** off to record. |
 | `Target has no par ...` | The target lacks a parameter the timeline drives. Add it, or point Target at the right COMP. `op:par` = a parameter of an operator inside the target that is gone or renamed: drop the parameter on its red row in the editor to relink it. |
 | `not added: ...` | A dropped parameter that cannot be keyed: read only, not a number, toggle or menu, or one of the timeline's own. One from outside the target brings up **Widen the Target**: **Widen** moves the Target to the COMP that holds both and adds it. |
 | `Target is this ParameterTimeline: ...` | A timeline cannot drive itself. Set **Target** to another COMP. |
-| `not relinked: ...` | A relink needs a number for a number channel and a toggle, menu or integer for a stepped one, and a parameter that is not already a channel. |
+| `not relinked: ...` | A relink needs a number for a number channel and a toggle, menu or integer for a stepped one, and a parameter that is not already a channel or set aside by **Channels** (widen **Channels** to bring that one back). A group drop relinks the members it can and names the others. |
 | `no Clock CHOP: ...` | Set **Clock CHOP**, or set **Clock Source** to `transport` or `position`. |
 | `Play: this timeline follows ...` | Play runs the built-in transport. Set **Clock Source** to `transport`, or turn **Edit** on to preview. |
 | `Clock CHOP has no channel ...` | Set **Clock Channel** to a channel the CHOP has. |
@@ -491,6 +496,17 @@ UpdateKey(keyId=None)
 DeleteKey(keyId=None, allVariants=False)
 ```
 Merge what you moved (every channel with Key All Channels) into a key's values in the active variant, or remove them; `UpdateKey` raises `ValueError` when nothing moved. Default: the selected key. A key goes once no variant has values left, or at once with `allVariants`.
+
+```python
+Undo()
+Redo()
+```
+Step back or forward one edit of the timeline (keys, channels, variants, envelopes), restoring the Variant, Channels and Target it had; undoing a time unit switch also puts Position and the loop back. The commits of one frame (one gesture, or one script) are one step. The history is kept in memory only (never saved with the project) and starts over when the component reloads. Each step is stored compressed, and undo and redo together keep to at most 100 steps and 4 MB per component: past that the oldest steps go first, and a single edit bigger than 4 MB is not kept (it cannot be undone). A typical timeline takes a few KB per step. The top bar's undo / redo buttons call them; Ctrl+Z / Ctrl+Y do not. Each returns False when there is nothing to step to, or while a take or a drag is running. The tempo map is not part of it.
+
+```python
+ReanchorKeys(old, new)
+```
+Move every key and envelope end anchored to marker `old` to marker `new`, offsets kept (a renamed locator). Returns how many moved; 0 when `new` is not in the Markers DAT.
 
 ```python
 AddChannel(par, group='main', tuplet=None)
