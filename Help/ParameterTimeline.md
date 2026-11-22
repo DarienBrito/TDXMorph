@@ -9,7 +9,7 @@ the COMP in `Target` and any parameter of an operator inside it that you add. A 
 outside while it plays is overridden until handed back, optionally gliding; Record turns such moves
 into keys.
 
-Class: `extParameterTimeline`. Version 1.4.0.
+Class: `extParameterTimeline`. Version 1.6.0.
 
 > **PROPRIETARY. Licensed, not sold.** A commercial component governed by the
 > ParameterTimeline EULA (see the `LICENSE` operator inside the component). Available
@@ -146,6 +146,16 @@ under an expression or an export is never written.
 off stores them as keys of the active variant holding only those channels, within
 **Record Tolerance** of what was played, and they follow again.
 
+```python
+SyncExport(force=False)
+Exported
+```
+Engage or release export playback (**Playback** `export`) to match the parameters and channels; the
+component calls it itself when Playback, Write Pars, Edit, Record, the channels or the Target change.
+`force` re-engages, which takes back the parameters an outside writer knocked out of the export
+(what `BackToTimeline` does). `Exported` lists the channel ids playing through the export, empty in
+write mode.
+
 ## The timeline
 
 ```python
@@ -174,7 +184,8 @@ StopTransport()
 ToggleLoop()
 SetLoop(start, end, free=False, mode='draw')
 ```
-Play or pause, stop (back to the start), loop on or off, or set the loop range on the grid unless
+Play or pause from the playhead (the editor's play button and Shift+Space), stop (back to the start),
+loop on or off, or set the loop range on the grid unless
 `free` (`mode`: `'draw'` both ends and Loop on, `'start'` / `'end'` that end, `'move'` keeps the length).
 
 ```python
@@ -213,6 +224,14 @@ Open the editor window (channels, curve graph with overview, key card); redraw i
 Variant menu adds, renames or removes a variant; parameters dropped on the window become channels, or
 relink a missing channel when dropped on its row.
 
+Editor keys follow Ableton Live's Arrangement View. Space plays from the insert marker (the last spot
+clicked) and, pressed again, stops back on it; Shift+Space plays or pauses from the playhead; Enter
+stops at the start; Home moves the playhead to the start; Ctrl+L loops. The wheel scrolls in time and
+Ctrl+wheel zooms about the pointer; + / - zoom, Z zooms to the selected keys, X zooms back, W fits
+everything. Left / Right move the selected keys one grid step, Ctrl+D duplicates them after
+themselves, Ctrl+A selects every key, Delete removes the selection, Ctrl+1 to Ctrl+5 set the grid,
+Ctrl+K shows the key card. The [guide](../Documentation/ParameterTimeline.md#the-editor) has the mouse.
+
 ```python
 OpenLook()
 ```
@@ -226,6 +245,11 @@ Carbon.
 - Writes go to the target's parameters only when **Write Pars** is on and **Edit** is off, only for
   values that changed, and never to an overridden or driven channel. The output CHOP `out1` carries
   the timeline's values for every keyed channel.
+- **Playback** `export` (Timeline page) sends float parameters their values through a CHOP export
+  instead of a Python write per frame, for timelines that drive many channels. Only floats export
+  (integers, toggles, menus and bound floats are still written); nothing glides; Record or Edit on
+  drops back to writing and Write Pars off releases the export; a parameter moved by something else keeps that value until
+  Back to Timeline; values are float32. `Exported` lists what exports.
 - A key holds any subset of the channels. Before a channel's first key and after its last, its value
   holds.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by

@@ -4,7 +4,7 @@
 Copyright © 2026  
 **Author:** [Darien Brito](https://www.darienbrito.com)  
 **License:** **PROPRIETARY. Licensed, not sold.**  
-**Version:** 1.4.0
+**Version:** 1.6.0
 
 > **Coming soon.** ParameterTimeline is not released yet. This page documents the component as it stands
 > and may change before release.
@@ -76,7 +76,7 @@ This works without Live: the timeline plays from its own transport (**Clock Sour
 2. Drop `ParameterTimeline.tox` next to it and set **Target** to `rig`. The **Status** parameter says what is still missing at each step; follow it until it is empty.
 3. On the Keys page, turn **Edit** on. Set `rig`'s parameters to a first pose, set **Position** to `0` and pulse **Store Key**.
 4. Set a second pose, set **Position** to `8` and pulse **Store Key** again.
-5. Turn **Edit** off, set **Position** to `0` and turn **Play** on (Transport page; **Space** in the editor). `rig` moves from the first pose to the second. **Stop** goes back to the start.
+5. Turn **Edit** off, set **Position** to `0` and turn **Play** on (Transport page; **Shift+Space** in the editor). `rig` moves from the first pose to the second. **Stop** goes back to the start.
 
 Pulse **Open Editor** to see the timeline: your channels on the left, their curves in a graph with the keys on top, and a card for the selected key. Hover over any icon or control and a tooltip says what it does.
 
@@ -98,7 +98,7 @@ To drive only part of a COMP, set **Channels** to a pattern of parameter or grou
 | `chop` | A CHOP carrying a position: Ableton Live through Nexum (below), timecode, another timeline, any CHOP. |
 | `position` | The **Position** parameter: animate it, script it, or let another tool drive it. |
 
-In the editor, **Space** plays or pauses, **Enter** stops and **Ctrl+L** turns the loop on or off (see [The editor](#the-editor)). Pause writes the spot it stopped on into **Position**, and Stop sets **Position** to the start, so a Store Key or an edit after either happens where the playhead shows.
+In the editor, **Space** plays from the last spot you clicked and, pressed again, stops back on it; **Shift+Space** plays or pauses from wherever the playhead is; **Enter** stops and goes back to the start, **Home** moves the playhead to the start and **Ctrl+L** turns the loop on or off (see [The editor](#the-editor)). Pause writes the spot it stopped on into **Position**, a stop with **Space** writes the spot it started from, and Stop sets **Position** to the start, so a Store Key or an edit after any of them happens where the playhead shows.
 
 **Preview in Edit mode.** With **Edit** on, Play previews the timeline whatever the Clock Source, so you can watch your edit without starting Live. A parameter you moved by hand while posing stays where you put it (it shows as overridden). Turning **Edit** off ends the preview and the Clock Source takes over again. Outside Edit, Play works only with Clock Source `transport`; the status bar says so otherwise.
 
@@ -190,15 +190,17 @@ What you see on the graph is exactly what plays.
 
 | **Do this** | **To** |
 |---|---|
-| **Space** | Play or pause. |
+| **Space** | Play from the insert marker: the last spot you clicked (graph, ruler, overview or a key). Press it again to stop, and the playhead goes back to that spot. |
+| **Shift+Space** | Play or pause from wherever the playhead is. The play button in the top bar does the same. |
 | **Enter** | Stop and go back to the start. |
+| **Home** | Move the playhead to the start, playing or not. |
 | **Ctrl+L** | Turn the loop on or off. |
 | Drag in the loop lane | Set the loop. Drag its ends to resize it, its middle to move it. Double-click the lane to turn the loop on or off. |
 | Click the ruler or an empty spot on the graph | Jump there. |
 | Drag the ruler | Scrub. |
 | Drag the playhead's position label (top of the graph) | Move the playhead from where it is. |
 
-While it plays, the graph scrolls along with it. If you scroll somewhere else, it stays where you put it until you press play again.
+While it plays, the graph scrolls along with it. If you scroll somewhere else (mouse wheel or the overview), it stays where you put it until you press play again.
 
 ### Keys
 
@@ -222,6 +224,8 @@ A key remembers what your parameters look like at one moment. The timeline moves
 | **Shift**+drag, or **Shift**+click a key | Add to the selection (Shift+click a selected key takes it out). |
 | Drag one of the selected keys, or a point of one on the curve | Move them all together in time; **Ctrl**+drag copies them. |
 | Drag a selected point up or down | Raise or lower that parameter by the same amount in every selected key (**Shift** keeps it to one direction). |
+| **Left** / **Right** | Move the selected keys one grid step earlier or later: the first goes to the previous or next grid line, the rest keep their spacing. It steps even with snapping off. |
+| **Ctrl+D** | Duplicate the selected keys: the copies start on the grid line after the last one, spacing kept, and become the selection. |
 | **Delete** or **Backspace** | Delete them all. |
 | Right-click inside the selection | Delete them, or select none. |
 | **Ctrl+A** | Select every key. |
@@ -252,10 +256,14 @@ Keys, points and the loop snap to the grid. Hold **Alt** while dragging to place
 
 | **Do this** | **To** |
 |---|---|
-| Mouse wheel over the graph or the overview | Zoom in or out where the mouse is. |
-| Drag the box in the overview | Move along the timeline. Drag its edges to zoom. |
-| **Fit all** (top bar, after the grid menu) | Show the whole timeline. After a long playback this also removes the empty space it ran past. |
+| Mouse wheel over the graph or the overview | Scroll along the timeline (wheel up = earlier). |
+| **Ctrl**+mouse wheel over the graph or the overview | Zoom in or out about the spot under the mouse. |
+| **+** (or **=**) / **-** | Zoom in or out about the selected key, or the playhead, whichever is in view first; else about the middle of the view. |
+| **Z** | Zoom to the selected keys and their transitions. |
+| **X** | Go back to the view before the last **Z**, **W** or **Fit all**. Press it again to step further back. |
+| **W**, or **Fit all** (top bar, after the grid menu) | Show the whole timeline. After a long playback this also removes the empty space it ran past. |
 | **Fit key** (next to it) | Zoom to the selected key. |
+| Drag the box in the overview | Move along the timeline. Drag its edges to zoom. |
 
 ### The key card
 
@@ -311,6 +319,13 @@ With **Write Pars** on (the default), the evaluated values are written onto the 
 
 The same values are on the component's output CHOP, `out1`, one channel per keyed channel. Turn **Write Pars** off to use the CHOP instead, for example to combine the timeline with other motion before it reaches the target. `out1` always carries the timeline's values, whatever is overridden or gliding.
 
+**Playback** (Timeline page) picks how the values reach the target. `write` (the default) writes them from Python, as above. `export` sends the float parameters their values through a CHOP export instead, for timelines that drive many channels; everything else is still written. In export mode:
+
+- Only float parameters export. Integers, toggles, menus and a bound float are written as in `write` mode.
+- Nothing glides: **Back to Timeline** snaps. Turning **Record** or **Edit** on goes back to writing until you turn it off. With **Write Pars** off nothing is exported.
+- A parameter moved by something else (by hand, a MIDI mapping, a script) keeps that value until **Back to Timeline**.
+- Values arrive as float32, so they can differ from `write` mode in the last digits.
+
 The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo` and `playing` (see [Playback](#playback)).
 
 ---
@@ -342,6 +357,7 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 | `...: nothing to key ...` | The target has no number, toggle or menu custom parameter. The prefix names what stored: `Store Key` (the pulse), `button` (the editor's Store) or `store` (a double-click on a lane). |
 | `...: nothing moved ...` | Nothing changed since the timeline wrote it. Move a parameter, or turn on **Key All Channels**. Same prefixes. |
 | `no marker named ...`, `no curve named ...` | A typed name that does not exist. Use the menu. |
+| `Playback Export: no float par to export ...` | **Playback** is `export` but no keyed float parameter can export, so the timeline writes them instead. |
 | `bake failed: ...` | The timeline could not be baked; the message says why. |
 | `learn: ...` | Learn needs a Tempo Map DAT and a playing beats clock with a tempo channel. |
 
@@ -353,17 +369,24 @@ A problem with an edit clears on the next successful edit. A clock problem clear
 
 Every parameter has a tooltip in the parameter dialog.
 
+Each page is split into sections, in the order the parameter dialog shows them.
+
 ### Timeline page
 
 | **Parameter** | **Type** | **Description** |
 |---|---|---|
+| **Target** | | |
 | `Target` | COMP | The COMP whose parameters the timeline drives. Changing it keeps every channel whose operator is inside the new one (point it at a parent to widen it); the timeline's own parameters never key. |
 | `Channels` | Str | The Target's custom parameters to drive, as a pattern of parameter or group names (`Hue Size Pos`). `*` = all. |
+| `Anglechannels` | Str | Channels that interpolate as angles, as a pattern (`Rx Ry Rz`, `R*`). |
+| **Take** | | |
 | `Variant` | Menu | The take that plays, and the one Store and the editor work on. Type a new name to make a variant. |
 | `Markers` | DAT | Named positions that keys anchor to. |
 | `Markerunit` | Menu | `beats` or `seconds`. |
-| `Anglechannels` | Str | Channels that interpolate as angles, as a pattern (`Rx Ry Rz`, `R*`). |
+| **Output** | | |
 | `Writepars` | Toggle | Write the values onto the target. Off: use the output CHOP. |
+| `Playback` | Menu | `write` (the default): the timeline writes the values. `export`: float parameters get theirs through a CHOP export, for timelines that drive many channels (see [Output](#output)). |
+| **Status** | | |
 | `Status` | Str | What is wrong right now, if anything. Read only. |
 | `Rebake` | Pulse | Rebuild the baked timeline. Edits and table changes do this by themselves. |
 
@@ -371,11 +394,13 @@ Every parameter has a tooltip in the parameter dialog.
 
 | **Parameter** | **Type** | **Description** |
 |---|---|---|
+| **Editor** | | |
 | `Keyseditor` | Pulse | Open the editor window. |
 | `Edit` | Toggle | Hold the target for posing: the clock stops writing, Position drives, and selecting a key poses the target. Turning it on poses the target at Position; off resumes playback. **Play** previews while it is on. |
 | `Grid` | Menu | The grid keys, points and the playhead snap to: **Adaptive** (follows the zoom: a note step, or seconds on a seconds timeline), a note value (`1 Bar` to `1/32`; `1/4` = one beat) or seconds (`1 s` to `0.1 s`, through the tempo map). |
 | `Triplet` | Toggle | Note steps times 2/3. |
 | `Snap` | Toggle | Snap to the Grid. Off, or **Alt** held in the editor, places freely. |
+| **Keys** | | |
 | `Selectedkey` | Int | The selected key's id. Setting it selects that key. |
 | `Keyall` | Toggle | Store and Update key every channel. Off (the default): only the channels you moved, plus any not keyed yet. |
 | `Storekey` | Pulse | Store what you moved as a key at the playhead (the running transport; else Position in Edit mode or with Clock Source `transport` or `position`; else the Clock CHOP), in the active variant. A key already there is updated. |
@@ -383,9 +408,11 @@ Every parameter has a tooltip in the parameter dialog.
 | `Deletekey` | Pulse | Remove the selected key from the active variant. |
 | `Prevkey`, `Nextkey` | Pulse | Select the previous or next key of the active variant. |
 | `Loadpose` | Pulse | Pose the target with the timeline's values at Position. |
+| **Override** | | |
 | `Overridden` | Str | The channels that stopped following because something else moved them. Read only. |
 | `Glide` | Float | Seconds that Back to Timeline takes to ease a moved number back. `0` = snap. |
 | `Backtotimeline` | Pulse | Hand every overridden channel back to the timeline. |
+| **Record** | | |
 | `Record` | Toggle | Sample the channels you move while the clock runs; turning it off stores them as keys. |
 | `Recordtolerance` | Float | How far the recorded keys may stray from what you played, in the parameter's units. Larger = fewer keys. |
 
@@ -393,21 +420,25 @@ Every parameter has a tooltip in the parameter dialog.
 
 | **Parameter** | **Type** | **Description** |
 |---|---|---|
+| **Play** | | |
 | `Play` | Toggle | Play from Position. Off = pause: Position takes the spot it stopped on. Works with Clock Source `transport`, or in Edit mode as a preview. |
 | `Stop` | Pulse | Stop and go back to the start of the timeline. |
+| `Rate` | Float | Playback speed. `1` = the tempo map's speed. |
+| **Loop** | | |
 | `Loop` | Toggle | Loop between Loop Start and Loop End. |
 | `Loopstart`, `Loopend` | Float | The loop range, in the timeline's unit. The editor's loop lane sets them. |
-| `Rate` | Float | Playback speed. `1` = the tempo map's speed. |
 
 ### Clock page
 
 | **Parameter** | **Type** | **Description** |
 |---|---|---|
+| **Clock** | | |
 | `Clocksource` | Menu | `transport` (the default): the timeline's own transport. `chop`: follow the Clock CHOP. `position`: follow the Position parameter. |
 | `Clock` | CHOP | The CHOP carrying the clock, e.g. Nexum's `out_transport`. |
 | `Clockchannel` | Str | The channel carrying the position. Default `beat`. |
 | `Clockunit` | Menu | `beats` or `seconds`. |
 | `Position` | Float | The position when Clock Source is `position`, and in Edit mode. With `transport`, where Play starts and where Pause and Stop leave the playhead. |
+| **Tempo** | | |
 | `Tempomap` | DAT | Optional tempo changes: `beat`, `bpm`, `hold` or `ramp`. |
 | `Bpm` | Float | Tempo used when there is no tempo map. |
 | `Tempochannel` | Str | The clock's tempo channel, for Learn and Tempo Drift. Default `tempo`. |
@@ -416,7 +447,7 @@ Every parameter has a tooltip in the parameter dialog.
 
 ### About page
 
-The `Readme` (this page), `Support` (labelled Patreon) and `Website` pulse buttons, then `Author` and `Version`, which are **read only**.
+The `Readme` (this page), `Help` (the tutorials playlist), `Support` (labelled Patreon), `Website`, `Youtube` and `License` (shows this tool's license) pulse buttons, then `Author` and `Version`, which are **read only**.
 
 ---
 
