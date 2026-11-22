@@ -75,7 +75,7 @@ These components are **free and MIT licensed**. Get all six plus the example pro
 **ParameterMorpher** and **SceneLauncher** are paid components, available on Patreon on their own
 ([ParameterMorpher](https://www.patreon.com/darienbrito/posts/parametermorpher-175898208),
 [SceneLauncher](https://www.patreon.com/darienbrito/posts/scenelauncher-as-175898636)) or together in the
-[TDXMorph bundle](https://www.patreon.com/darienbrito/posts/tdxmorph-bundle-175874327). **ParameterTimeline**, a paid timeline for any parameter, is coming soon.
+[TDXMorph bundle](https://www.patreon.com/darienbrito/posts/tdxmorph-bundle-175874327). **Keyline**, a paid timeline for any parameter, is coming soon.
 
 ## Example project
 
@@ -146,7 +146,7 @@ Full reference per component: [PresetManager](Documentation/PresetManager.md) ·
 [ControlMapper](Documentation/ControlMapper.md)
 
 Paid components: [ParameterMorpher](Documentation/ParameterMorpher.md) ·
-[SceneLauncher](Documentation/SceneLauncher.md) · [ParameterTimeline](Documentation/ParameterTimeline.md) (coming soon). These are reference pages for products distributed
+[SceneLauncher](Documentation/SceneLauncher.md) · [Keyline](Documentation/Keyline.md) (coming soon). These are reference pages for products distributed
 through Patreon rather than from this repository.
 
 Terse per-class API notes live in [Help](Help/).
@@ -160,7 +160,7 @@ the maintenance, the free side and the learning resources.
 |---|---|
 | **The six components above** | [MIT](https://opensource.org/license/mit). Use them in personal and commercial projects, modify them freely, redistribute or sell derived works, combine them with closed-source software. You must include the copyright notice and the licence text, and accept that there is no warranty or liability. |
 | **The example project** | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Study it, change it and share it with credit, for non-commercial use. The components inside it keep their own MIT licence. |
-| **ParameterMorpher, SceneLauncher and ParameterTimeline** | Commercial. Licensed, not sold, each governed by its own EULA rather than by MIT. Use them in anything you make, client work included (credit appreciated, not required). Hand them over only inside a finished project: your client runs it there, with no reuse, sharing or resale. No sharing or resale of the components, alone or built into tools of your own. The terms are in each component, under About > License. |
+| **ParameterMorpher, SceneLauncher and Keyline** | Commercial. Licensed, not sold, each governed by its own EULA rather than by MIT. Use them in anything you make, client work included (credit appreciated, not required). Hand them over only inside a finished project: your client runs it there, with no reuse, sharing or resale. No sharing or resale of the components, alone or built into tools of your own. The terms are in each component, under About > License. |
 
 Unsure what MIT implies? [Here is a plain explanation](https://memgraph.com/blog/what-is-mit-license).
 

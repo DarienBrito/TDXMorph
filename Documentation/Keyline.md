@@ -1,4 +1,4 @@
-# ParameterTimeline
+# Keyline
 
 **Part of the TDXMorph Toolkit**  
 Copyright © 2026  
@@ -6,11 +6,11 @@ Copyright © 2026
 **License:** **PROPRIETARY. Licensed, not sold.**  
 **Version:** 1.6.0
 
-> **Coming soon.** ParameterTimeline is not released yet. This page documents the component as it stands
+> **Coming soon.** Keyline is not released yet. This page documents the component as it stands
 > and may change before release.
 
-> ParameterTimeline is a **commercial** component of the TDXMorph toolkit, governed by the
-> ParameterTimeline EULA (see the `LICENSE` operator inside the component, or About > License).
+> Keyline is a **commercial** component of the TDXMorph toolkit, governed by the
+> Keyline EULA (see the `LICENSE` operator inside the component, or About > License).
 > Use it in anything you make, client work included; credit appreciated, not required. Hand it over
 > only inside a finished project: your client runs it there, with no reuse, sharing or resale.
 > No sharing or resale of the component, alone or built into tools of your own. No warranty.
@@ -23,7 +23,7 @@ Copyright © 2026
 
 ## Overview
 
-`ParameterTimeline` drives parameters from **keys placed on a timeline**, and plays that timeline from **its own transport** (play, pause, stop, loop) or from **an external clock**: Ableton Live's transport through Nexum, any CHOP that carries a position, or a `Position` parameter you animate yourself. It drives the custom parameters of one COMP, the **Target**, and any parameter of an operator inside it that you add.
+`Keyline` drives parameters from **keys placed on a timeline**, and plays that timeline from **its own transport** (play, pause, stop, loop) or from **an external clock**: Ableton Live's transport through Nexum, any CHOP that carries a position, or a `Position` parameter you animate yourself. It drives the custom parameters of one COMP, the **Target**, and any parameter of an operator inside it that you add.
 
 You make keys by **posing**: set the parameters by hand, then store a key. A key holds a value for the parameters you moved, a transition curve into it, and optionally a hard cut. Keys can be anchored to **markers**, named positions such as the sections of a song, so they move with the song when the arrangement changes.
 
@@ -58,7 +58,7 @@ Typical uses: camera moves locked to a song, lighting or effect parameters that 
 
 | **Attribute** | **Description** |
 |---|---|
-| **Class** | `extParameterTimeline` |
+| **Class** | `extKeyline` |
 | **Role** | Keyed poses on a beat or seconds axis, baked on edit, evaluated from its own transport or an external clock. |
 | **Drives** | The custom parameters of the COMP set in `Target`, and any parameter of an operator inside it that you add. |
 | **Embeds** | The PresetManager curve library and `ListView` (both MIT). |
@@ -73,7 +73,7 @@ The timeline is stored inside the component and saved with your project. Editing
 This works without Live: the timeline plays from its own transport (**Clock Source** `transport`, the default).
 
 1. Make a COMP with a few custom float parameters, for example a base called `rig` with `Tx`, `Ty` and `Rx`. Those parameters are what the timeline will drive.
-2. Drop `ParameterTimeline.tox` next to it and set **Target** to `rig`. The **Status** parameter says what is still missing at each step; follow it until it is empty.
+2. Drop `Keyline.tox` next to it and set **Target** to `rig`. The **Status** parameter says what is still missing at each step; follow it until it is empty.
 3. On the Keys page, turn **Edit** on. Set `rig`'s parameters to a first pose, set **Position** to `0` and pulse **Store Key**.
 4. Set a second pose, set **Position** to `8` and pulse **Store Key** again.
 5. Turn **Edit** off, set **Position** to `0` and turn **Play** on (Transport page; **Shift+Space** in the editor). `rig` moves from the first pose to the second. **Stop** goes back to the start.
@@ -102,7 +102,7 @@ In the editor, **Space** plays from the last spot you clicked and, pressed again
 
 **Preview in Edit mode.** With **Edit** on, Play previews the timeline whatever the Clock Source, so you can watch your edit without starting Live. A parameter you moved by hand while posing stays where you put it (it shows as overridden). Turning **Edit** off ends the preview and the Clock Source takes over again. Outside Edit, Play works only with Clock Source `transport`; the status bar says so otherwise.
 
-**Following another timeline.** `out_transport`, the component's second output, carries `beat`, `time` (seconds), `tempo` and `playing` (1 while the transport runs) for wherever this timeline is. It has the same channels as Nexum's `out_transport`, so another ParameterTimeline can use it as its **Clock CHOP**, and one transport plays several timelines.
+**Following another timeline.** `out_transport`, the component's second output, carries `beat`, `time` (seconds), `tempo` and `playing` (1 while the transport runs) for wherever this timeline is. It has the same channels as Nexum's `out_transport`, so another Keyline can use it as its **Clock CHOP**, and one transport plays several timelines.
 
 ---
 
@@ -133,7 +133,7 @@ Two ways in. **Direct:** put the camera inside the Target COMP and drag its `t`,
 
 1. Make a base COMP, for example `rig`, with one custom float per camera value: `Tx`, `Ty`, `Tz`, `Rx`, `Ry`, `Rz`, `Fov`.
 2. On the camera, reference them with expressions: `tx` = `op('rig').par.Tx`, and so on.
-3. Set ParameterTimeline's **Target** to `rig`.
+3. Set Keyline's **Target** to `rig`.
 
 Rotations need one more step. A plain number goes from 350 to 10 the long way, back through 180. Put the rotation channels in **Angle Channels**, for example `Rx Ry Rz` or `R*`, and they take the short way round: 350, 360, 370 (which the camera reads as 10). Set it before or after storing keys; keys stored before are adjusted, in order, so each takes the short way from the one before.
 
@@ -354,7 +354,7 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 | `Record: Edit is on ...` | Turn **Edit** off to record. |
 | `Target has no par ...` | The target lacks a parameter the timeline drives. Add it, or point Target at the right COMP. `op:par` = a parameter of an operator inside the target that is gone or renamed: drop the parameter on its red row in the editor to relink it. |
 | `not added: ...` | A dropped parameter that cannot be keyed: read only, not a number, toggle or menu, or one of the timeline's own. One from outside the target brings up **Widen the Target**: **Widen** moves the Target to the COMP that holds both and adds it. |
-| `Target is this ParameterTimeline: ...` | A timeline cannot drive itself. Set **Target** to another COMP. |
+| `Target is this Keyline: ...` | A timeline cannot drive itself. Set **Target** to another COMP. |
 | `not relinked: ...` | A relink needs a number for a number channel and a toggle, menu or integer for a stepped one, and a parameter that is not already a channel or set aside by **Channels** (widen **Channels** to bring that one back). A group drop relinks the members it can and names the others. |
 | `no Clock CHOP: ...` | Set **Clock CHOP**, or set **Clock Source** to `transport` or `position`. |
 | `Play: this timeline follows ...` | Play runs the built-in transport. Set **Clock Source** to `transport`, or turn **Edit** on to preview. |
@@ -462,10 +462,10 @@ The timeline is stored inside the component and saved with your project. To move
 
 ```python
 import json
-timeline = op('ParameterTimeline').Timeline
+timeline = op('Keyline').Timeline
 open('song.json', 'w').write(json.dumps(timeline, indent=1))
 
-op('ParameterTimeline').ImportFile('song.json')
+op('Keyline').ImportFile('song.json')
 ```
 
 A timeline is a dict:

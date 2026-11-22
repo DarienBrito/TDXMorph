@@ -1,4 +1,4 @@
-# ParameterTimeline
+# Keyline
 
 **Coming soon.** Not released yet; these notes may change before release.
 
@@ -9,13 +9,13 @@ the COMP in `Target` and any parameter of an operator inside it that you add. A 
 outside while it plays is overridden until handed back, optionally gliding; Record turns such moves
 into keys.
 
-Class: `extParameterTimeline`. Version 1.6.0.
+Class: `extKeyline`. Version 1.6.0.
 
 > **PROPRIETARY. Licensed, not sold.** A commercial component governed by the
-> ParameterTimeline EULA (see the `LICENSE` operator inside the component). Available
+> Keyline EULA (see the `LICENSE` operator inside the component). Available
 > through [Patreon](https://www.patreon.com/darienbrito), not from this repository.
 
-Full guide: [ParameterTimeline](../Documentation/ParameterTimeline.md).
+Full guide: [Keyline](../Documentation/Keyline.md).
 
 ## Keys
 
@@ -168,7 +168,7 @@ ImportFile(path)
 ```
 The timeline as a plain dict (a copy), replace it, or load it from a JSON file (either the timeline
 dict or `{'timeline': ...}`). Replacing it rebakes and redraws the editor. The dict format is in the
-[guide](../Documentation/ParameterTimeline.md#saving-and-loading-timelines).
+[guide](../Documentation/Keyline.md#saving-and-loading-timelines).
 
 ```python
 Rebake()
@@ -237,7 +237,7 @@ Ctrl+K shows the key card. The top bar's undo / redo buttons, and `Undo()` / `Re
 history (the timeline with its Variant, Channels and Target, one step per frame of edits; memory only, cleared when
 the component reloads; compressed, undo + redo capped at 100 steps and 4 MB per component, oldest dropped first, an
 edit bigger than 4 MB not kept); Ctrl+Z /
-Ctrl+Y stay TouchDesigner's undo and do not touch it. The [guide](../Documentation/ParameterTimeline.md#the-editor) has the mouse.
+Ctrl+Y stay TouchDesigner's undo and do not touch it. The [guide](../Documentation/Keyline.md#the-editor) has the mouse.
 
 ```python
 OpenLook()
