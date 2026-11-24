@@ -75,7 +75,8 @@ These components are **free and MIT licensed**. Get all six plus the example pro
 **ParameterMorpher** and **SceneLauncher** are paid components, available on Patreon on their own
 ([ParameterMorpher](https://www.patreon.com/darienbrito/posts/parametermorpher-175898208),
 [SceneLauncher](https://www.patreon.com/darienbrito/posts/scenelauncher-as-175898636)) or together in the
-[TDXMorph bundle](https://www.patreon.com/darienbrito/posts/tdxmorph-bundle-175874327). **Keyline**, a paid timeline for any parameter, is coming soon.
+[TDXMorph bundle](https://www.patreon.com/darienbrito/posts/tdxmorph-bundle-175874327). **Keyline**, a paid timeline for any parameter, is available on its own
+([Keyline](KEYLINE_POST_URL)).
 
 ## Example project
 
@@ -146,7 +147,7 @@ Full reference per component: [PresetManager](Documentation/PresetManager.md) ·
 [ControlMapper](Documentation/ControlMapper.md)
 
 Paid components: [ParameterMorpher](Documentation/ParameterMorpher.md) ·
-[SceneLauncher](Documentation/SceneLauncher.md) · [Keyline](Documentation/Keyline.md) (coming soon). These are reference pages for products distributed
+[SceneLauncher](Documentation/SceneLauncher.md) · [Keyline](Documentation/Keyline.md). These are reference pages for products distributed
 through Patreon rather than from this repository.
 
 Terse per-class API notes live in [Help](Help/).

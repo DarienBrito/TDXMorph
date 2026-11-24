@@ -6,9 +6,6 @@ Copyright © 2026
 **License:** **PROPRIETARY. Licensed, not sold.**  
 **Version:** 1.6.0
 
-> **Coming soon.** Keyline is not released yet. This page documents the component as it stands
-> and may change before release.
-
 > Keyline is a **commercial** component of the TDXMorph toolkit, governed by the
 > Keyline EULA (see the `LICENSE` operator inside the component, or About > License).
 > Use it in anything you make, client work included; credit appreciated, not required. Hand it over
@@ -272,7 +269,8 @@ Click the card button in the top bar, or press **Ctrl+K**, to show the selected 
 
 - the marker the key follows, and how far after it
 - the shape and length of the move into the key
-- which variants have this key
+- which variants have this key: click one to put the key in it or take it out. When they do not all fit, the
+  last chip reads **+N** and opens a list of the rest
 - the key's values: double-click one to type a new number
 
 ### The parameter list
