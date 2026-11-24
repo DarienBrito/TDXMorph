@@ -193,7 +193,8 @@ What you see on the graph is exactly what plays.
 | **Home** | Move the playhead to the start, playing or not. |
 | **Ctrl+L** | Turn the loop on or off. |
 | Drag in the loop lane | Set the loop. Drag its ends to resize it, its middle to move it. Double-click the lane to turn the loop on or off. |
-| Click the ruler or an empty spot on the graph | Jump there. |
+| Click the ruler | Jump there, playing or not. |
+| Click an empty spot on the graph | Set the insert marker there. Stopped, the playhead jumps there too; playing, playback carries on. |
 | Drag the ruler | Scrub. |
 | Drag the playhead's position label (top of the graph) | Move the playhead from where it is. |
 
@@ -281,6 +282,22 @@ Click the card button in the top bar, or press **Ctrl+K**, to show the selected 
 - The **×** removes a parameter. Click it twice to confirm.
 - A **red row** lost its parameter (renamed or deleted). Drop the right parameter on it to reconnect it.
 - **Tempo** sits at the bottom of the list. Its eye shows or hides the tempo line.
+
+### Groups
+
+Gather parameters into a group to fold them away or work on them alone, like track groups in Ableton Live.
+
+| **Do this** | **To** |
+|---|---|
+| Click a name, **Ctrl**+click to add one, **Shift**+click for a range | Pick parameters in the list. |
+| **Ctrl+G**, the group button in the list header, or right-click > **Group selected** | Put the picked parameters in a new group. |
+| The icon on a group's row | Fold or unfold it. |
+| Click a group's name | Show only that group: its lines, bands and the keys that hold its parameters (the ruler still spans the whole timeline). Click again to show everything. |
+| Double-click a group's name, or right-click > **Rename** | Rename it. |
+| **Ctrl+Shift+G**, or right-click > **Ungroup** | Dissolve the picked groups; picked parameters inside a group leave it. |
+| Right-click a parameter in a group | **Move to** another group, or **Remove from group**. |
+
+While a group is shown alone, edits stay inside it: moving, copying, nudging and deleting keys change only the group's values (a key that also holds other parameters keeps those where they were), and storing or updating a key keys only the group's parameters. Groups are saved with the timeline and undo like any edit; which group is shown alone is not saved.
 
 ### Taking over by hand
 
@@ -474,6 +491,7 @@ A timeline is a dict:
 | `step` | Bake resolution in timeline units (default `0.0625`). |
 | `channels` | `{par, group, kind, extrapolate, envelope}` per channel, plus `op` and `name` for a parameter of an operator inside the target (`op` relative to it) and `tuplet` for a lane group. `par` is the channel's id and its `out1` name. `kind` is `linear`, `angle` or `step`. |
 | `groups` | Group name to smoothing (Gaussian sigma in timeline units, `0` = none). |
+| `folders` | The parameter list's groups: `[{name, members}]`, members are channel ids, a channel in at most one. Unrelated to `groups`. |
 | `variants` | The variant names, in menu order. |
 | `envelopes` | Per variant, optional `rise` and `settle` spans, each a pair of anchors. |
 | `keys` | `{id, anchor, cut, transition: {curve, length}, values: {variant: [{paramName, value, ...}]}}` per key, plus optional `transitions: {channel: {curve, length}}`. A key's values hold only the channels it keys; `paramName` is the channel id. |
@@ -500,6 +518,16 @@ Undo()
 Redo()
 ```
 Step back or forward one edit of the timeline (keys, channels, variants, envelopes), restoring the Variant, Channels and Target it had; undoing a time unit switch also puts Position and the loop back. The commits of one frame (one gesture, or one script) are one step. The history is kept in memory only (never saved with the project) and starts over when the component reloads. Each step is stored compressed, and undo and redo together keep to at most 100 steps and 4 MB per component: past that the oldest steps go first, and a single edit bigger than 4 MB is not kept (it cannot be undone). A typical timeline takes a few KB per step. The top bar's undo / redo buttons call them; Ctrl+Z / Ctrl+Y do not. Each returns False when there is nothing to step to, or while a take or a drag is running. The tempo map is not part of it.
+
+```python
+ChannelGroups
+GroupChannels(ids, name=None)
+MoveToGroup(ids, name)
+Ungroup(ids=None, name=None)
+RenameGroup(old, new)
+Solo(name)
+```
+`ChannelGroups` is `{group name: [channel ids]}` as the parameter list shows it. `GroupChannels` makes a new group of these channels (a lane group's id brings its members), each taken out of any other group, named `Group N` unless `name` is given; it returns the name, or None when nothing was grouped or `name` is taken or empty. `MoveToGroup` moves channels into an existing group (False when there is none of that name). `Ungroup` takes channels out of their groups, or with `name` removes that group (its channels stay); it returns how many channels left a group. `RenameGroup` returns False for a missing group or a new name that is taken or empty. `Solo(name)` shows only that group in the editor, `Solo(None)` everything; it is not saved. Group edits undo like any edit.
 
 ```python
 ReanchorKeys(old, new)

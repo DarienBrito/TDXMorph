@@ -231,7 +231,8 @@ stops at the start; Home moves the playhead to the start; Ctrl+L loops. The whee
 Ctrl+wheel zooms about the pointer; + / - zoom, Z zooms to the selected keys, X zooms back, W fits
 everything. Left / Right move the selected keys one grid step, Ctrl+D duplicates them after
 themselves, Ctrl+A selects every key, Delete removes the selection, Ctrl+1 to Ctrl+5 set the grid,
-Ctrl+K shows the key card. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
+Ctrl+K shows the key card. Ctrl+G groups the picked parameter rows, Ctrl+Shift+G ungroups; clicking a group's name
+shows only it (`Solo`), and key edits then touch only its channels. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
 history (the timeline with its Variant, Channels and Target, one step per frame of edits; memory only, cleared when
 the component reloads; compressed, undo + redo capped at 100 steps and 4 MB per component, oldest dropped first, an
 edit bigger than 4 MB not kept); Ctrl+Z /
