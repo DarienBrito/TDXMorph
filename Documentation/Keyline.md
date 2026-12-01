@@ -228,7 +228,7 @@ A key remembers what your parameters look like at one moment. The timeline moves
 | Right-click inside the selection | Delete them, or select none. |
 | **Ctrl+A** | Select every key. |
 | Click a single key, or empty space | Select just that key, or nothing. |
-| Undo / redo buttons (top bar) | Undo or redo the last timeline edit (keys, channels, variants, with the Variant, Channels and Target they had): one step per drag, drop or store. Greyed out when there is nothing to step. The history lasts until the component reloads, at most 100 steps and 4 MB (see `Undo()` under Public methods). **Ctrl+Z** / **Ctrl+Y** stay TouchDesigner's own undo and redo, for your network, even with the pointer over the editor. |
+| Undo / redo buttons (top bar) | Undo or redo the last timeline edit (keys, channels, variants, with the Variant, Channels and Target they had): one step per drag, drop or store. Greyed out when there is nothing to step. The history lasts until the component reloads, at most 100 steps and 16 MB (see `Undo()` under Public methods). **Ctrl+Z** / **Ctrl+Y** stay TouchDesigner's own undo and redo, for your network, even with the pointer over the editor. |
 
 ### One parameter at a time
 
@@ -519,7 +519,7 @@ Merge what you moved (every channel with Key All Channels) into a key's values i
 Undo()
 Redo()
 ```
-Step back or forward one edit of the timeline (keys, channels, variants, envelopes), restoring the Variant, Channels and Target it had; undoing a time unit switch also puts Position and the loop back. The commits of one frame (one gesture, or one script) are one step. The history is kept in memory only (never saved with the project) and starts over when the component reloads. Each step is stored compressed, and undo and redo together keep to at most 100 steps and 4 MB per component: past that the oldest steps go first, and a single edit bigger than 4 MB is not kept (it cannot be undone). A typical timeline takes a few KB per step. The top bar's undo / redo buttons call them; Ctrl+Z / Ctrl+Y do not. Each returns False when there is nothing to step to, or while a take or a drag is running. The tempo map is not part of it.
+Step back or forward one edit of the timeline (keys, channels, variants, envelopes), restoring the Variant, Channels and Target it had; undoing a time unit switch also puts Position and the loop back. The commits of one frame (one gesture, or one script) are one step. The history is kept in memory only (never saved with the project) and starts over when the component reloads. Each step is stored compressed, and undo and redo together keep to at most 100 steps and 16 MB per component: past that the oldest steps go first, and a single edit bigger than 16 MB is not kept (it cannot be undone). A typical timeline takes a few KB per step. The top bar's undo / redo buttons call them; Ctrl+Z / Ctrl+Y do not. Each returns False when there is nothing to step to, or while a take or a drag is running. The tempo map is not part of it.
 
 ```python
 ChannelGroups

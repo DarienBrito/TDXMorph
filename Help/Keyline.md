@@ -234,8 +234,8 @@ themselves, Ctrl+A selects every key, Delete removes the selection, Ctrl+1 to Ct
 Ctrl+K shows the key card. Ctrl+G groups the picked parameter rows, Ctrl+Shift+G ungroups; clicking a group's name
 shows only it (`Solo`), and key edits then touch only its channels. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
 history (the timeline with its Variant, Channels and Target, one step per frame of edits; memory only, cleared when
-the component reloads; compressed, undo + redo capped at 100 steps and 4 MB per component, oldest dropped first, an
-edit bigger than 4 MB not kept); Ctrl+Z /
+the component reloads; compressed, undo + redo capped at 100 steps and 16 MB per component, oldest dropped first, an
+edit bigger than 16 MB not kept); Ctrl+Z /
 Ctrl+Y stay TouchDesigner's undo and do not touch it. The [guide](../Documentation/Keyline.md#the-editor) has the mouse.
 
 ```python
