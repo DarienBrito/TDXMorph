@@ -151,7 +151,7 @@ The same rig works for orbit setups: drive `Azimuth`, `Elevation` and `Distance`
 | cut | A hard cut: the channels this key holds jump at it instead of moving into it. |
 | values | One pose per variant. |
 
-**Markers.** A table of named positions. Columns are read by header when the first row has a `name` column and a `position`, `beat`, `beats`, `time` or `seconds` column; otherwise the first column is the name and the second the position. A key stored after a marker anchors to the last marker at or before it, so moving the marker moves the key. A key whose marker is no longer in the table is left out of playback, and Status names the marker. To move such keys to a marker that is there (a renamed locator), right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker; each key keeps its offset.
+**Markers.** A table of named positions. Columns are read by header when the first row has a `name` column and a `position`, `beat`, `beats`, `time` or `seconds` column; otherwise the first column is the name and the second the position. A key stored after a marker anchors to the last marker at or before it, so moving the marker moves the key. Rename one marker in place (same position) and its keys follow it, as one undo step. A key whose marker is no longer in the table stays at the position the marker last had, and Status names the marker (a marker the table never had leaves its keys out of playback). To move such keys to a marker that is there, right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker; each key keeps its offset.
 
 **Variants.** One list of keys, several takes of values. A key holds values per variant and may be missing from a variant. **Variant** picks the take that plays and the one you edit. A new timeline has one variant, `main`. Type a new name into **Variant** to make another: it starts as a copy of the variant you were on, so it plays the same until you store into it.
 
@@ -365,7 +365,7 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 | **Message** | **Fix** |
 |---|---|
 | `no Target: ...` | Set **Target** to the COMP whose custom parameters the timeline drives, or drop a parameter on the editor: with no Target, the drop sets it to the COMP that holds that parameter (never one that holds the timeline itself). |
-| `keys or envelope on missing marker ...` | Right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker they belong to now. |
+| `keys on missing marker ... stay at its last position`, `keys or envelope on missing marker ... are skipped` | Right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker they belong to now. |
 | `Record: Edit is on ...` | Turn **Edit** off to record. |
 | `Target has no par ...` | The target lacks a parameter the timeline drives. Add it, or point Target at the right COMP. `op:par` = a parameter of an operator inside the target that is gone or renamed: drop the parameter on its red row in the editor to relink it. |
 | `not added: ...` | A dropped parameter that cannot be keyed: read only, not a number, toggle or menu, or one of the timeline's own. One from outside the target brings up **Widen the Target**: **Widen** moves the Target to the COMP that holds both and adds it. |

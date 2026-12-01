@@ -259,9 +259,10 @@ Carbon.
 - A key holds any subset of the channels. Before a channel's first key and after its last, its value
   holds.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by
-  the first two columns, so Nexum's `cues` table works as a Markers DAT directly. A key anchored to a
-  marker the table no longer has is left out of playback and named on Status; the graph's right-click
-  menu (empty space) re-anchors such keys to a marker, as `ReanchorKeys(old, new)` does.
+  the first two columns, so Nexum's `cues` table works as a Markers DAT directly. One marker renamed in
+  place (same position) takes its keys along. A key anchored to a marker the table no longer has stays
+  at its last position and is named on Status (one the table never had is left out of playback); the
+  graph's right-click menu (empty space) re-anchors such keys to a marker, as `ReanchorKeys(old, new)` does.
 - A Target that rebuilds its custom parameters under the same names (a script destroying and
   re-appending them) leaves those channels overridden; pulse Back to Timeline.
 - A drop with no Target sets it to the COMP that holds the dropped parameter (the operator's COMP for
