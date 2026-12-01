@@ -127,6 +127,37 @@ values; a key left with no values goes, and the last variant stays. Typing a new
 **Variant** parameter calls `AddVariant` from the variant it replaced. Each returns False when it
 cannot apply.
 
+## Sections
+
+```python
+Sections()
+AddSection(start, end, name=None, parent=None)
+RenameSection(sectionId, name)
+SetSectionSpan(sectionId, start, end)
+SplitSection(sectionId, position)
+RemoveSection(sectionId)
+```
+Named stretches of time in two levels (`Scene 2 › Drop`), saved with the timeline, undone like any
+edit, never baked. `Sections()` lists them in time order (subsections after their section) as
+`{id, name, start, end, depth, path, parent}`, edges resolved; one with an edge on a marker the table
+never had is left out. Each edge anchors to the marker at or before it, like a key, so a moved,
+renamed or gone marker carries it the same way and a unit switch converts it. `AddSection` returns
+the new id (`parent` = a top-level section's id), `SplitSection` the second part's (the name plus
+` 2`, with the subsections after that spot). `RemoveSection` takes the subsections along; keys stay.
+Start before end, a subsection inside its section, no overlap between neighbours: an edit that breaks
+one returns None or False and Status says why.
+
+```python
+Scope(sectionId)
+ScopeUp()
+ScopedSection
+```
+Show only that section in the editor (`None` = the whole timeline): the view fits it, only its keys
+show, count and select (Ctrl+A, the key arrows), the channel list keeps the channels keyed inside it
+and folds the rest into Held here. A view filter: edits still change whole keys, and nothing about
+playback changes. `ScopeUp()` goes to the section, then the whole timeline (False when that already
+shows). `ScopedSection` is the shown one, or None. Not saved.
+
 ## Override, glide, record
 
 ```python
@@ -232,7 +263,11 @@ Ctrl+wheel zooms about the pointer; + / - zoom, Z zooms to the selected keys, X 
 everything. Left / Right move the selected keys one grid step, Ctrl+D duplicates them after
 themselves, Ctrl+A selects every key, Delete removes the selection, Ctrl+1 to Ctrl+5 set the grid,
 Ctrl+K shows the key card. Ctrl+G groups the picked parameter rows, Ctrl+Shift+G ungroups; clicking a group's name
-shows only it (`Solo`), and key edits then touch only its channels. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
+shows only it (`Solo`), and key edits then touch only its channels. The section strip (under the loop
+lane) draws sections and subsections: click one to scope it (again: up), Esc or All goes up a level
+(Esc closes the window only once the whole timeline shows), the top bar's section button lists them
+all; drag along an empty row to draw one, drag an edge to resize it, double-click to rename,
+right-click to loop, split, add a subsection or delete. The top bar's undo / redo buttons, and `Undo()` / `Redo()`, step the timeline's own
 history (the timeline with its Variant, Channels and Target, one step per frame of edits; memory only, cleared when
 the component reloads; compressed, undo + redo capped at 100 steps and 16 MB per component, oldest dropped first, an
 edit bigger than 16 MB not kept); Ctrl+Z /
@@ -264,6 +299,7 @@ Carbon.
   place (same position) takes its keys along. A key anchored to a marker the table no longer has stays
   at its last position and is named on Status (one the table never had is left out of playback); the
   graph's right-click menu (empty space) re-anchors such keys to a marker, as `ReanchorKeys(old, new)` does.
+  Section edges follow the same rules.
 - A Target that rebuilds its custom parameters under the same names (a script destroying and
   re-appending them) leaves those channels overridden; pulse Back to Timeline.
 - A drop with no Target sets it to the COMP that holds the dropped parameter (the operator's COMP for

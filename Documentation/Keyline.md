@@ -173,10 +173,11 @@ Before a channel's first key and after its last, its value holds, so the timelin
 
 Pulse **Open Editor**. The editor opens in its own window, which you can resize.
 
-- **Top bar:** Edit, undo and redo, play, stop, loop, the key buttons, variants, snap, record and settings.
+- **Top bar:** Edit, undo and redo, play, stop, loop, the key buttons, variants, sections, snap, record and settings.
 - **Left:** the parameters this timeline moves, one row each, with their current value.
 - **Overview** (top right): the whole timeline in one strip. The box shows the part you are zoomed into. Its keys are only shown there; select and move keys in the graph.
 - **Loop lane:** the thin strip under the overview.
+- **Section strip:** two rows under the loop lane, sections and their subsections (see [Sections](#sections)).
 - **Graph:** each parameter is a line, and each diamond along the top is a key. The coloured line is the one you are working on; click a name on the left to pick another.
 - **Ruler** (bottom): minutes and seconds; in bars and beats, bars and beats with minutes and seconds under them.
 - **Status bar** (very bottom): tells you when something is wrong, and lists the mouse moves for the graph. The version is on its right. Hover over any button for a short tip.
@@ -300,6 +301,22 @@ Gather parameters into a group to fold them away or work on them alone, like tra
 
 While a group is shown alone, edits stay inside it: moving, copying, nudging and deleting keys change only the group's values (a key that also holds other parameters keeps those where they were), and storing or updating a key keys only the group's parameters. Groups are saved with the timeline and undo like any edit; which group is shown alone is not saved.
 
+### Sections
+
+Name the parts of a long piece (Intro, Scene 2, and inside it Drop) and work on one at a time. Groups gather parameters; sections mark stretches of time. Showing a section changes only what you see, never what plays.
+
+| **Do this** | **To** |
+|---|---|
+| Drag along the top row of the section strip | Draw a section. It asks for a name. Drag along the second row, under a section, to draw a subsection inside it. |
+| Click a section | Show only that section: the view fits it, the graph outside it is shaded, only its keys show, and the parameter list keeps the parameters keyed inside it. The rest fold into **Held here**; click that row to show them dim. Click the section again to go up a level. |
+| **Esc**, or **All** at the start of the strip | Go up a level, then back to the whole timeline. Once the whole timeline shows, **Esc** closes the window as usual. |
+| The section button in the top bar (**§**) | Shows where you are (`Scene 2 › Drop`, or **All sections**). Click it for the whole list, each section with its bars and how many parameters are keyed in it, and pick one to go there. |
+| Double-click a section | Rename it. |
+| Drag a section's edge | Resize it. The edge snaps onto a marker within 6 px, else to the grid. |
+| Right-click a section | **Loop this section**, **Scope to it** (on the section shown: **Show the whole timeline**), **Split here**, **Add subsection here** (a top-level section: one filling the free stretch under the click), **Rename…**, **Delete section** (its keys stay). |
+
+A section's edges follow markers the way keys do: each edge belongs to the marker at or before it, moves with it, and follows it when it is renamed. Sections never overlap their neighbours and a subsection stays inside its section; an edit that would break that is refused, and the status bar says why. Inside a section, **Ctrl+A**, the key arrows and the counts work on its keys only, and edits still change whole keys. While a section is shown, playback does not scroll the view; when the playhead leaves the view, the status bar names the section it is in. Sections are saved with the timeline and undo like any edit; which one is shown is not saved.
+
 ### Taking over by hand
 
 If you move a parameter yourself while the timeline plays, that parameter stops following the timeline and shows a back arrow. Click the arrow to hand it back. The back arrow in the top bar hands back all of them.
@@ -378,6 +395,9 @@ The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo
 | `...: nothing to key ...` | The target has no number, toggle or menu custom parameter. The prefix names what stored: `Store Key` (the pulse), `button` (the editor's Store) or `store` (a double-click on a lane). |
 | `...: nothing moved ...` | Nothing changed since the timeline wrote it. Move a parameter, or turn on **Key All Channels**. Same prefixes. |
 | `no marker named ...`, `no curve named ...` | A typed name that does not exist. Use the menu. |
+| `section ... needs its start before its end`, `subsection ... must stay inside its section`, `sections ... and ... overlap` | A section edit that breaks the rules was refused. Draw or resize it inside the free stretch. |
+| `a subsection of ... spans that spot: ...` | **Split here** cannot cut through a subsection. Split the subsection first, or split somewhere else. |
+| `draw a subsection under a section` | The second row of the strip holds subsections only. Draw it under a section, or draw a section in the top row. |
 | `Playback Export: no float par to export ...` | **Playback** is `export` but no keyed float parameter can export, so the timeline writes them instead. |
 | `bake failed: ...` | The timeline could not be baked; the message says why. |
 | `learn: ...` | Learn needs a Tempo Map DAT and a playing beats clock with a tempo channel. |
@@ -496,6 +516,7 @@ A timeline is a dict:
 | `folders` | The parameter list's groups: `[{name, members}]`, members are channel ids, a channel in at most one. Unrelated to `groups`. |
 | `variants` | The variant names, in menu order. |
 | `envelopes` | Per variant, optional `rise` and `settle` spans, each a pair of anchors. |
+| `sections` | Optional. `[{id, name, start, end, children}]`: the top-level sections, each with its subsections in `children` (the same fields, one level only). `start` and `end` are anchors; ids are unique across both levels. |
 | `keys` | `{id, anchor, cut, transition: {curve, length}, values: {variant: [{paramName, value, ...}]}}` per key, plus optional `transitions: {channel: {curve, length}}`. A key's values hold only the channels it keys; `paramName` is the channel id. |
 
 An anchor is `{marker, offset}` or `{position}`. Importing a timeline replaces the current one; its channels are kept as they are, and **Angle Channels** shows its angle channels.
@@ -534,7 +555,24 @@ Solo(name)
 ```python
 ReanchorKeys(old, new)
 ```
-Move every key and envelope end anchored to marker `old` to marker `new`, offsets kept (a renamed locator). Returns how many moved; 0 when `new` is not in the Markers DAT.
+Move every key, envelope end and section edge anchored to marker `old` to marker `new`, offsets kept (a renamed locator). Returns how many moved; 0 when `new` is not in the Markers DAT.
+
+```python
+Sections()
+AddSection(start, end, name=None, parent=None)
+RenameSection(sectionId, name)
+SetSectionSpan(sectionId, start, end)
+SplitSection(sectionId, position)
+RemoveSection(sectionId)
+```
+`Sections()` lists every section in time order, each subsection after its section, as `{id, name, start, end, depth, path, parent}` with the edges resolved to positions (`depth` 0 or 1, `path` such as `Scene 2 › Drop`, `parent` None at the top level); a section with an edge on a marker the table never had is left out. `AddSection` makes one over `start`..`end` (in the timeline's unit), at the top level or inside the top-level section `parent`, named `Section N` unless `name` is given; each edge anchors to the marker at or before it, like a key. It returns the new id. `SetSectionSpan` moves both edges, `RenameSection` renames one; each returns False when it cannot apply. `SplitSection` cuts a section in two at `position` (the second part takes the name plus ` 2` and the subsections after that spot) and returns the new id. `RemoveSection` removes a section with its subsections; the keys stay. An edit that would break the rules (start before end, a subsection inside its section, no overlap between neighbours) is refused: it returns None or False and Status says why. Each edit is one undo step.
+
+```python
+Scope(sectionId)
+ScopeUp()
+ScopedSection
+```
+Show only that section in the editor, as a click on it does; `Scope(None)` shows the whole timeline. `ScopeUp()` goes from a subsection to its section, then to the whole timeline, and returns False when the whole timeline already shows. `ScopedSection` is the shown section as `Sections()` lists it, or None. Not saved.
 
 ```python
 SetOutside(ids, mode)
@@ -584,7 +622,7 @@ Play or pause (the **Play** parameter), stop and go back to the start, loop on o
 ```python
 SetUnit(unit, snap=False)
 ```
-Switch the timeline to `'seconds'` or `'beats'`. Every key, transition length, loop and Position is converted through the tempo, so nothing moves in time. `snap=True` (to beats) moves each key to its nearest beat, unless another key in the same variant is already there. Returns False when the timeline already counts in that unit.
+Switch the timeline to `'seconds'` or `'beats'`. Every key, transition length, section edge, loop and Position is converted through the tempo, so nothing moves in time. `snap=True` (to beats) moves each key to its nearest beat, unless another key in the same variant is already there. Returns False when the timeline already counts in that unit.
 
 ```python
 SelectKey(keyId)
