@@ -163,7 +163,7 @@ The same rig works for orbit setups: drive `Azimuth`, `Elevation` and `Distance`
 | `angle` | Like linear, the short way round (see [Camera work](#camera-work)). |
 | `step` | Holds each key's value until the next key. Integers, toggles and menus. |
 
-Before a channel's first key and after its last, its value holds. Channels belong to a **group** whose smoothing (a Gaussian, in timeline units) rounds off the corners; a new timeline has one group, `main`, with no smoothing.
+Before a channel's first key and after its last, its value holds, so the timeline keeps writing it for the whole piece. To let another tool (a preset launcher, a morpher, a MIDI mapping) own the parameter there instead, right-click the channel in the list and pick **Let go outside its keys**: the timeline then writes it only from its first key to its last, lands the end value on the way out, leaves the parameter alone outside (a write there is no override), and takes it back on the way in. **Hold outside its keys** puts it back. **Outside Keys** (Timeline page) sets this for new channels; a let-go channel always plays through **Write**, never the export. Channels belong to a **group** whose smoothing (a Gaussian, in timeline units) rounds off the corners; a new timeline has one group, `main`, with no smoothing.
 
 **Envelopes.** Optional, per variant: a `rise` span blends from the first key's pose into the motion, and a `settle` span blends onto the last pose. They come with an imported timeline.
 
@@ -296,6 +296,7 @@ Gather parameters into a group to fold them away or work on them alone, like tra
 | Double-click a group's name, or right-click > **Rename** | Rename it. |
 | **Ctrl+Shift+G**, or right-click > **Ungroup** | Dissolve the picked groups; picked parameters inside a group leave it. |
 | Right-click a parameter in a group | **Move to** another group, or **Remove from group**. |
+| Right-click a parameter (or the picked ones) | **Let go outside its keys** or **Hold outside its keys** (see [The model](#the-model)). |
 
 While a group is shown alone, edits stay inside it: moving, copying, nudging and deleting keys change only the group's values (a key that also holds other parameters keeps those where they were), and storing or updating a key keys only the group's parameters. Groups are saved with the timeline and undo like any edit; which group is shown alone is not saved.
 
@@ -406,6 +407,7 @@ Each page is split into sections, in the order the parameter dialog shows them.
 | **Output** | | |
 | `Writepars` | Toggle | Write the values onto the target. Off: use the output CHOP. |
 | `Playback` | Menu | `write` (the default): the timeline writes the values. `export`: float parameters get theirs through a CHOP export, for timelines that drive many channels (see [Output](#output)). |
+| `Outsidekeys` | Menu | Outside Keys, for new channels. `hold` (the default): before its first key and after its last a channel holds its end value. `release`: it lets the parameter go there (see [The model](#the-model)). |
 | **Status** | | |
 | `Status` | Str | What is wrong right now, if anything. Read only. |
 | `Rebake` | Pulse | Rebuild the baked timeline. Edits and table changes do this by themselves. |
@@ -533,6 +535,11 @@ Solo(name)
 ReanchorKeys(old, new)
 ```
 Move every key and envelope end anchored to marker `old` to marker `new`, offsets kept (a renamed locator). Returns how many moved; 0 when `new` is not in the Markers DAT.
+
+```python
+SetOutside(ids, mode)
+```
+What the channels `ids` do before their first key and after their last: `'hold'` keeps writing the end values, `'release'` lets the parameter go there (see [The model](#the-model)). One undo step; returns how many channels changed.
 
 ```python
 AddChannel(par, group='main', tuplet=None)

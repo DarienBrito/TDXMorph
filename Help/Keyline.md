@@ -257,7 +257,8 @@ Carbon.
   drops back to writing and Write Pars off releases the export; a parameter moved by something else leaves the
   export as an override and keeps that value until Back to Timeline; values are float32. `Exported` lists what exports.
 - A key holds any subset of the channels. Before a channel's first key and after its last, its value
-  holds.
+  holds, unless the channel is set to let go outside its keys (its right-click menu, `SetOutside`,
+  **Outside Keys** for new channels): then the parameter is not written there.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by
   the first two columns, so Nexum's `cues` table works as a Markers DAT directly. One marker renamed in
   place (same position) takes its keys along. A key anchored to a marker the table no longer has stays
