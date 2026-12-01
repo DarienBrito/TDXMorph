@@ -339,7 +339,7 @@ The same values are on the component's output CHOP, `out1`, one channel per keye
 
 - Only float parameters export. Integers, toggles, menus and a bound float are written as in `write` mode.
 - Nothing glides: **Back to Timeline** snaps. Turning **Record** or **Edit** on goes back to writing until you turn it off. With **Write Pars** off nothing is exported.
-- A parameter moved by something else (by hand, a MIDI mapping, a script) keeps that value until **Back to Timeline**.
+- A parameter moved by something else (by hand, a MIDI mapping, a script) leaves the export and shows as overridden, as in `write` mode; it keeps that value until **Back to Timeline**, and the other parameters keep exporting.
 - Values arrive as float32, so they can differ from `write` mode in the last digits.
 
 The second output, `out_transport`, carries the playhead: `beat`, `time`, `tempo` and `playing` (see [Playback](#playback)).

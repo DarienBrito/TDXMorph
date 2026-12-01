@@ -254,8 +254,8 @@ Carbon.
 - **Playback** `export` (Timeline page) sends float parameters their values through a CHOP export
   instead of a Python write per frame, for timelines that drive many channels. Only floats export
   (integers, toggles, menus and bound floats are still written); nothing glides; Record or Edit on
-  drops back to writing and Write Pars off releases the export; a parameter moved by something else keeps that value until
-  Back to Timeline; values are float32. `Exported` lists what exports.
+  drops back to writing and Write Pars off releases the export; a parameter moved by something else leaves the
+  export as an override and keeps that value until Back to Timeline; values are float32. `Exported` lists what exports.
 - A key holds any subset of the channels. Before a channel's first key and after its last, its value
   holds.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by
