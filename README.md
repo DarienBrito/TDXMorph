@@ -70,7 +70,7 @@ These components are **free and MIT licensed**. Get all six plus the example pro
 | [**PresetInspector**](PresetInspector/) | 1.6.0 | Preset viewer and value editor. |
 | [**JSONTree**](JSONTree/) | 1.6.0 | Reusable JSON tree viewer with inline editing. |
 | [**ListView**](ListView/) | 1.2.0 | Reusable flat-columnar list widget. |
-| [**ControlMapper**](ControlMapper/) | 1.3.0 | MIDI and OSC mapping for any custom parameter. |
+| [**ControlMapper**](ControlMapper/) | 1.3.1 | MIDI and OSC mapping for any custom parameter. |
 
 **ParameterMorpher** and **SceneLauncher** are paid components, available on Patreon on their own
 ([ParameterMorpher](https://www.patreon.com/darienbrito/posts/parametermorpher-175898208),

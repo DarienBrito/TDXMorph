@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Since version 4, the free components carry their own version numbers rather than a single
 toolkit version, because they now ship and update independently.
 
+## [Unreleased]
+
+### ControlMapper 1.3.1
+
+- A corrected comment in the OSC In DAT callback: a repeated message is routed, but a toggle already holding that value does not change. No behaviour change.
+
 ## [Open Toolkit 4.3.10] (4th quarter of 2026)
 
 Current component versions on this line: PresetManager **4.6.0**, PresetSnap **1.4.0**,
-ControlMapper **1.3.0**, PresetInspector **1.6.0**, JSONTree **1.6.0**, ListView **1.2.0**.
+ControlMapper **1.3.1**, PresetInspector **1.6.0**, JSONTree **1.6.0**, ListView **1.2.0**.
 This list tracks what the line ships today, so it moves with every component release
 rather than recording what any one toolkit release contained.
 

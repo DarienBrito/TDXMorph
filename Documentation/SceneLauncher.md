@@ -4,7 +4,7 @@
 Copyright © 2020–2026  
 **Author:** [Darien Brito](https://www.darienbrito.com)  
 **License:** **PROPRIETARY. Licensed, not sold.**  
-**Version:** 4.13.0
+**Version:** 4.13.1
 
 > SceneLauncher is a **commercial** component of the TDXMorph toolkit, governed by the
 > SceneLauncher EULA (see the `LICENSE` operator inside the component, or About > License).
@@ -17,6 +17,10 @@ Copyright © 2020–2026
 > documentation only.
 
 ---
+
+## 4.13.1
+
+- Embedded ControlMapper 1.3.1 (a corrected comment, no behaviour change).
 
 ## 4.13.0
 
