@@ -20,7 +20,7 @@ Copyright © 2026
 
 ## Overview
 
-`Keyline` drives parameters from **keys placed on a timeline**, and plays that timeline from **its own transport** (play, pause, stop, loop) or from **an external clock**: Ableton Live's transport through Nexum, any CHOP that carries a position, or a `Position` parameter you animate yourself. It drives the custom parameters of one COMP, the **Target**, and any parameter of an operator inside it that you add.
+`Keyline` drives parameters from **keys placed on a timeline**, and plays that timeline from **its own transport** (play, pause, stop, loop) or from **an external clock**: Ableton Live's transport, any CHOP that carries a position, or a `Position` parameter you animate yourself. It drives the custom parameters of one COMP, the **Target**, and any parameter of an operator inside it that you add.
 
 You make keys by **posing**: set the parameters by hand, then store a key. A key holds a value for the parameters you moved, a transition curve into it, and optionally a hard cut. Keys can be anchored to **markers**, named positions such as the sections of a song, so they move with the song when the arrangement changes.
 
@@ -37,7 +37,7 @@ Typical uses: camera moves locked to a song, lighting or effect parameters that 
 - [Architecture](#architecture)
 - [Quick start](#quick-start)
 - [Playback](#playback)
-- [Following Ableton Live with Nexum](#following-ableton-live-with-nexum)
+- [Following Ableton Live](#following-ableton-live)
 - [Camera work](#camera-work)
 - [The model](#the-model)
 - [The editor](#the-editor)
@@ -61,7 +61,7 @@ Typical uses: camera moves locked to a song, lighting or effect parameters that 
 | **Embeds** | The PresetManager curve library and `ListView` (both MIT). |
 | **License** | Proprietary (EULA) |
 
-The timeline is stored inside the component and saved with your project. Editing it (a store, a drag, a typed value, a marker table change) rebakes it. Playback evaluates the baked table at the clock position and writes the parameters that changed.
+The timeline is stored inside the component and saved with your project. Editing it (a store, a drag, a typed value, a marker table change) rebakes it. Playback evaluates the baked table at the clock position and writes the parameters that changed. Inside the component, every part of the network has a note that says what it does.
 
 ---
 
@@ -92,31 +92,31 @@ To drive only part of a COMP, set **Channels** to a pattern of parameter or grou
 | **Clock Source** | **Plays it** |
 |---|---|
 | `transport` (the default) | The timeline's own transport: **Play** (off = pause, which holds the spot), **Stop** (back to the start), **Loop** between **Loop Start** and **Loop End**, **Rate**. Through the tempo map. |
-| `chop` | A CHOP carrying a position: Ableton Live through Nexum (below), timecode, another timeline, any CHOP. |
+| `chop` | A CHOP carrying a position: Ableton Live's transport (below), timecode, another timeline, any CHOP. |
 | `position` | The **Position** parameter: animate it, script it, or let another tool drive it. |
 
 In the editor, **Space** plays from the last spot you clicked and, pressed again, stops back on it; **Shift+Space** plays or pauses from wherever the playhead is; **Enter** stops and goes back to the start, **Home** moves the playhead to the start and **Ctrl+L** turns the loop on or off (see [The editor](#the-editor)). Pause writes the spot it stopped on into **Position**, a stop with **Space** writes the spot it started from, and Stop sets **Position** to the start, so a Store Key or an edit after any of them happens where the playhead shows.
 
 **Preview in Edit mode.** With **Edit** on, Play previews the timeline whatever the Clock Source, so you can watch your edit without starting Live. A parameter you moved by hand while posing stays where you put it (it shows as overridden). Turning **Edit** off ends the preview and the Clock Source takes over again. Outside Edit, Play works only with Clock Source `transport`; the status bar says so otherwise.
 
-**Following another timeline.** `out_transport`, the component's second output, carries `beat`, `time` (seconds), `tempo` and `playing` (1 while the transport runs) for wherever this timeline is. It has the same channels as Nexum's `out_transport`, so another Keyline can use it as its **Clock CHOP**, and one transport plays several timelines.
+**Following another timeline.** `out_transport`, the component's second output, carries `beat`, `time` (seconds), `tempo` and `playing` (1 while the transport runs) for wherever this timeline is, so another Keyline can use it as its **Clock CHOP**, and one transport plays several timelines.
 
 ---
 
-## Following Ableton Live with Nexum
+## Following Ableton Live
 
-Nexum sends Live's transport, tempo and locators to TouchDesigner. With its `NexumReceiver` in the project:
+Any tool that brings Live's transport into TouchDesigner works: Keyline needs a CHOP with the song position in beats (and the tempo, for Learn), and optionally a table of Live's locators. With those in the project:
 
 | **Parameter** | **Set it to** |
 |---|---|
 | **Clock Source** | `chop` |
-| **Clock CHOP** | the receiver's `out_transport` |
-| **Clock Channel** | `beat` (the default) |
+| **Clock CHOP** | the CHOP with Live's transport |
+| **Clock Channel** | its song position channel (`beat` by default) |
 | **Clock Unit** | `beats` (the default) |
-| **Tempo Channel** | `tempo` (the default) |
-| **Markers DAT** | the receiver's `cues` table |
+| **Tempo Channel** | its tempo channel (`tempo` by default) |
+| **Markers DAT** | the table of Live's locators |
 
-`out_transport` carries Live's song position in beats, so the timeline follows playback, jumps, loops and scrubbing. The `cues` table lists Live's **locators** (`idx`, `name`, `beat`). Name your locators after the sections of the song; keys stored after a locator anchor to it, and moving the locator in Live moves those keys. Locators without a name are ignored.
+A song position in beats makes the timeline follow playback, jumps, loops and scrubbing. The locators table needs a `name` column and a `beat` (or `position`, `time`, `seconds`) column, found by header; without a header the first two columns are read as name and position. Name your locators after the sections of the song; keys stored after a locator anchor to it, and moving the locator in Live moves those keys. Locators without a name are ignored.
 
 To store keys at a spot in the song, turn **Edit** on (playback stops writing to the target), set **Position** to the beat you want, pose the target and pulse **Store Key**. Or double-click the editor's graph at that spot.
 
@@ -341,7 +341,7 @@ The clock and the markers each have their own unit (**Clock Unit**, **Marker Uni
 
 **Tempo map.** An optional table, one row per tempo change: `beat`, `bpm`, and `hold` (the tempo stays until the next row) or `ramp` (it moves linearly to the next row). Without a map, **BPM** is used.
 
-**Learn.** With a beats clock that has a tempo channel (Nexum's `out_transport` does), turn **Learn Tempo Map** on, play the song through the tempo changes, and turn it off. The recorded tempo is simplified into `ramp` rows ending in a `hold` row and written into the **Tempo Map DAT** (header `beat bpm shape`), replacing its rows inside the recorded range.
+**Learn.** With a beats clock that has a tempo channel, turn **Learn Tempo Map** on, play the song through the tempo changes, and turn it off. The recorded tempo is simplified into `ramp` rows ending in a `hold` row and written into the **Tempo Map DAT** (header `beat bpm shape`), replacing its rows inside the recorded range.
 
 **Tempo Drift** shows the clock's tempo minus the map's at the current beat. Near 0 means the map matches the song. It stays 0 without a tempo map, and updates only from a beats clock CHOP while Edit is off.
 
@@ -476,7 +476,7 @@ Each page is split into sections, in the order the parameter dialog shows them.
 |---|---|---|
 | **Clock** | | |
 | `Clocksource` | Menu | `transport` (the default): the timeline's own transport. `chop`: follow the Clock CHOP. `position`: follow the Position parameter. |
-| `Clock` | CHOP | The CHOP carrying the clock, e.g. Nexum's `out_transport`. |
+| `Clock` | CHOP | The CHOP carrying the clock, e.g. another Keyline's `out_transport`. |
 | `Clockchannel` | Str | The channel carrying the position. Default `beat`. |
 | `Clockunit` | Menu | `beats` or `seconds`. |
 | `Position` | Float | The position when Clock Source is `position`, and in Edit mode. With `transport`, where Play starts and where Pause and Stop leave the playhead. |

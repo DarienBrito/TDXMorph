@@ -1,7 +1,7 @@
 # Keyline
 
 Keyed poses on a beat or seconds timeline, baked on edit and played by the built-in transport
-(play, pause, stop, loop) or an external clock (a CHOP such as Nexum's `out_transport`, or the
+(play, pause, stop, loop) or an external clock (a CHOP such as Live's transport or another Keyline's `out_transport`, or the
 `Position` parameter). Drives the custom parameters of
 the COMP in `Target` and any parameter of an operator inside it that you add. A parameter moved from
 outside while it plays is overridden until handed back, optionally gliding; Record turns such moves
@@ -295,7 +295,7 @@ Carbon.
   holds, unless the channel is set to let go outside its keys (its right-click menu, `SetOutside`,
   **Outside Keys** for new channels): then the parameter is not written there.
 - Markers are read by header (`name` plus `position`, `beat`, `beats`, `time` or `seconds`), else by
-  the first two columns, so Nexum's `cues` table works as a Markers DAT directly. One marker renamed in
+  the first two columns, so a table of Live's locators works as a Markers DAT directly. One marker renamed in
   place (same position) takes its keys along. A key anchored to a marker the table no longer has stays
   at its last position and is named on Status (one the table never had is left out of playback); the
   graph's right-click menu (empty space) re-anchors such keys to a marker, as `ReanchorKeys(old, new)` does.
