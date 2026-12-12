@@ -153,7 +153,7 @@ The same rig works for orbit setups: drive `Azimuth`, `Elevation` and `Distance`
 
 **Markers.** A table of named positions. Columns are read by header when the first row has a `name` column and a `position`, `beat`, `beats`, `time` or `seconds` column; otherwise the first column is the name and the second the position. A key stored after a marker anchors to the last marker at or before it, so moving the marker moves the key. Rename one marker in place (same position) and its keys follow it, as one undo step. A key whose marker is no longer in the table stays at the position the marker last had, and Status names the marker (a marker the table never had leaves its keys out of playback). To move such keys to a marker that is there, right-click empty space in the graph and pick **Re-anchor keys on missing marker ...**, then the marker; each key keeps its offset.
 
-**Variants.** One list of keys, several takes of values. A key holds values per variant and may be missing from a variant. **Variant** picks the take that plays and the one you edit. A new timeline has one variant, `main`. Type a new name into **Variant** to make another: it starts as a copy of the variant you were on, so it plays the same until you store into it.
+**Variants.** Separate takes of one timeline. Each variant has its own keys: storing, moving, retiming, recording or deleting keys only touches the variant you are on. The channels, groups, sections, markers, tempo, unit and loop are shared by all of them, and keys anchored to a marker follow it in every variant. **Variant** picks the take that plays and the one you edit. A new timeline has one variant, `main`. **New variant** in the top bar's variant menu makes another as a copy of the one you are on, so it plays the same until you change it. A timeline saved with keys shared between variants loads as one key per variant and plays the same.
 
 **Channels.** One per driven parameter: a custom parameter of the Target, or any number, toggle or menu parameter of an operator inside it (a camera's `tx`, a constant CHOP's value). String, string-menu, operator, Python and pulse parameters cannot be keyed. A parameter under an expression or an export is **driven**: the timeline never writes it, and its values still reach the output CHOP. Each channel is of one of three kinds:
 
@@ -270,9 +270,7 @@ Keys, points and the loop snap to the grid. Hold **Alt** while dragging to place
 Click the card button in the top bar, or press **Ctrl+K**, to show the selected key's details next to it. Turn it off when it gets in the way. The card shows:
 
 - the marker the key follows, and how far after it
-- the shape and length of the move into the key
-- which variants have this key: click one to put the key in it or take it out. When they do not all fit, the
-  last chip reads **+N** and opens a list of the rest
+- the shape and length of the move into the key; the scissors make it a cut (a jump, no move)
 - the key's values: double-click one to type a new number
 
 ### The parameter list
@@ -327,7 +325,7 @@ Turn **Edit** on to pose your scene by hand: the timeline stops moving it, and p
 
 ### Variants and colours
 
-**Variants** are different versions of the same timeline, like takes. The menu in the top bar switches between them, adds one or renames one.
+**Variants** are different versions of the same timeline, like takes, each with its own keys. The menu in the top bar switches between them, and makes a new one from the one you are on, renames it or removes it. The editor shows only the keys of the variant you are on.
 
 The **palette** button changes the editor's colours.
 
@@ -421,7 +419,7 @@ Each page is split into sections, in the order the parameter dialog shows them.
 | `Channels` | Str | The Target's custom parameters to drive, as a pattern of parameter or group names (`Hue Size Pos`). `*` = all. |
 | `Anglechannels` | Str | Channels that interpolate as angles, as a pattern (`Rx Ry Rz`, `R*`). |
 | **Take** | | |
-| `Variant` | Menu | The take that plays, and the one Store and the editor work on. Type a new name to make a variant. |
+| `Variant` | Menu | The take that plays, and the one Store and the editor work on. A typed name that is no variant is refused; make new ones from the variant menu or with `AddVariant`. |
 | `Markers` | DAT | Named positions that keys anchor to. |
 | `Markerunit` | Menu | `beats` or `seconds`. |
 | **Output** | | |
@@ -447,7 +445,7 @@ Each page is split into sections, in the order the parameter dialog shows them.
 | `Keyall` | Toggle | Store and Update key every channel. Off (the default): only the channels you moved, plus any not keyed yet. |
 | `Storekey` | Pulse | Store what you moved as a key at the playhead (the running transport; else Position in Edit mode or with Clock Source `transport` or `position`; else the Clock CHOP), in the active variant. A key already there is updated. |
 | `Updatekey` | Pulse | Merge what you moved (every channel with Key All Channels) into the selected key's values in the active variant. |
-| `Deletekey` | Pulse | Remove the selected key from the active variant. |
+| `Deletekey` | Pulse | Delete the selected key. |
 | `Prevkey`, `Nextkey` | Pulse | Select the previous or next key of the active variant. |
 | `Loadpose` | Pulse | Pose the target with the timeline's values at Position. |
 | **Override** | | |
@@ -532,9 +530,9 @@ Store what you moved (every channel with Key All Channels) as a key at `position
 
 ```python
 UpdateKey(keyId=None)
-DeleteKey(keyId=None, allVariants=False)
+DeleteKey(keyId=None)
 ```
-Merge what you moved (every channel with Key All Channels) into a key's values in the active variant, or remove them; `UpdateKey` raises `ValueError` when nothing moved. Default: the selected key. A key goes once no variant has values left, or at once with `allVariants`.
+Merge what you moved (every channel with Key All Channels) into a key's values in the active variant, or remove them; `UpdateKey` raises `ValueError` when nothing moved. Default: the selected key. `DeleteKey` deletes a key of the active variant (False for another variant's key).
 
 ```python
 Undo()
@@ -602,7 +600,7 @@ Set the Target to `comp`, every channel re-expressed so it keeps its parameter, 
 AddChannelKey(channelId, position, value=None, snap=True)
 DuplicateKey(keyId, position, snap=True)
 ```
-Key one channel at `position` in the active variant, at `value` (default: the timeline's value there, so the curve keeps its shape); a key already at that spot takes it. Or copy a key (every variant, its curve, length, cut and per-channel transitions) to `position`. Both select and return the key.
+Key one channel at `position` in the active variant, at `value` (default: the timeline's value there, so the curve keeps its shape); a key already at that spot takes it. Or copy a key (its values, curve, length, cut and per-channel transitions) to `position`. Both select and return the key.
 
 ```python
 BackToTimeline(names=None, glide=True)
@@ -633,9 +631,9 @@ Select a key and move Position onto it (in Edit mode, also pose the target). `St
 ```python
 MoveKey(keyId, position, snap=True)
 SetKeyField(keyId, field, value)
-SetKeyValue(keyId, variant, par, value)
+SetKeyValue(keyId, par, value)
 ```
-Move a key (it keeps its marker), set one of `marker`, `offset`, `cut`, `curve`, `length`, or set one stored value. Each returns False when it cannot apply: an unknown key or field, a marker missing from the table, or a key that does not hold that variant or channel.
+Move a key (it keeps its marker), set one of `marker`, `offset`, `cut`, `curve`, `length`, or set one stored value. Each returns False when it cannot apply: an unknown key or field, a marker missing from the table, or a key that does not hold that channel.
 
 ```python
 LoadPose()
@@ -653,7 +651,7 @@ AddVariant(name, source=None)
 RenameVariant(name, newName)
 RemoveVariant(name)
 ```
-Make a variant as a copy of `source` (default: the active one), rename one, or drop one with its values (a key left with no values goes; the last variant stays). Each returns False when it cannot apply.
+Make a variant as a copy of `source` (default: the active one), with keys of its own, rename one, or drop one with its keys (the last variant stays). Each returns False when it cannot apply.
 
 ```python
 Timeline

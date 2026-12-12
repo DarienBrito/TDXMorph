@@ -29,10 +29,10 @@ Returns the key id. Raises `ValueError` when the target has nothing to key or no
 
 ```python
 UpdateKey(keyId=None)
-DeleteKey(keyId=None, allVariants=False)
+DeleteKey(keyId=None)
 ```
 Merge what moved (every channel with **Key All Channels**) into a key's active-variant values, or
-remove them; `UpdateKey` raises `ValueError` when nothing moved. Default: the selected key. A key goes once no variant has values left, or at once with `allVariants`.
+remove them; `UpdateKey` raises `ValueError` when nothing moved. Default: the selected key. `DeleteKey` deletes a key of the active variant (False for another variant's key).
 
 ```python
 SetChannelTransition(keyId, channelId, field, value)
@@ -48,8 +48,8 @@ AddChannelKey(channelId, position, value=None, snap=True)
 DuplicateKey(keyId, position, snap=True)
 ```
 Key one channel at `position` in the active variant, at `value` (default: the timeline's value
-there, so the curve keeps its shape); a key already at that spot takes it. Copy a key (every
-variant, curve, length, cut, per-channel transitions) to `position`; a key already there takes the
+there, so the curve keeps its shape); a key already at that spot takes it. Copy a key (its
+values, curve, length, cut, per-channel transitions) to `position`; a key already there takes the
 copied values. Both select and return the key (the editor's Ctrl+click and Ctrl-drag).
 
 ```python
@@ -72,10 +72,10 @@ Set `marker` (re-anchors, position kept), `offset`, `cut`, `curve` or `length`. 
 unknown key or field, or a marker missing from the table.
 
 ```python
-SetKeyValue(keyId, variant, par, value)
+SetKeyValue(keyId, par, value)
 ```
-Set one stored value. The key must already hold that variant. In Edit mode, an edit to the selected
-key in the active variant also poses the target.
+Set one stored value. The key must already hold that channel. In Edit mode, an edit to the selected
+key also poses the target.
 
 ```python
 LoadPose()
@@ -122,10 +122,11 @@ AddVariant(name, source=None)
 RenameVariant(name, newName)
 RemoveVariant(name)
 ```
-Make a variant as a copy of `source` (default: the active one), rename one, or drop one with its
-values; a key left with no values goes, and the last variant stays. Typing a new name into the
-**Variant** parameter calls `AddVariant` from the variant it replaced. Each returns False when it
-cannot apply.
+Each variant has its own keys; key edits touch only the active one. Make a variant as a copy of
+`source` (default: the active one), with keys of its own, rename one, or drop one with its keys (the
+last variant stays). The **Variant** parameter only switches: a typed name that is no variant is
+refused. A timeline with keys shared between variants loads as one key per variant. Each returns
+False when it cannot apply.
 
 ## Sections
 
@@ -222,12 +223,9 @@ loop on or off, or set the loop range on the grid unless
 
 ```python
 SetKeyHold(keyId, channelId, on)
-SetKeyVariant(keyId, variant, on)
 ```
-Add a channel to a key in the active variant, at the value the timeline has there, or drop it from the
-key (a key left with nothing goes). Put a key in another variant, as a copy of its values in the active
-one, or take it out; a key's last variant stays (raises `ValueError`). Each returns False when nothing
-changed.
+Add a channel to a key of the active variant, at the value the timeline has there, or drop it from the
+key (a key left with nothing goes). Returns False when nothing changed or the key is another variant's.
 
 ```python
 MarkerNames()
@@ -253,7 +251,7 @@ Refresh()
 ```
 Open the editor window (channels, curve graph with overview, key card); redraw it. What the
 **Open Editor** pulse calls. A channel row's `×` stops driving it (two clicks, `RemoveChannels`); the
-Variant menu adds, renames or removes a variant; parameters dropped on the window become channels, or
+Variant menu switches variants and makes, renames or removes one; parameters dropped on the window become channels, or
 relink a missing channel when dropped on its row.
 
 Editor keys follow Ableton Live's Arrangement View. Space plays from the insert marker (the last spot
