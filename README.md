@@ -76,7 +76,7 @@ These components are **free and MIT licensed**. Get all six plus the example pro
 ([ParameterMorpher](https://www.patreon.com/darienbrito/posts/parametermorpher-175898208),
 [SceneLauncher](https://www.patreon.com/darienbrito/posts/scenelauncher-as-175898636)) or together in the
 [TDXMorph bundle](https://www.patreon.com/darienbrito/posts/tdxmorph-bundle-175874327). **Keyline**, a paid timeline for any parameter, is available on its own
-([Keyline](KEYLINE_POST_URL)).
+([Keyline](https://www.patreon.com/darienbrito)).
 
 ## Example project
 
