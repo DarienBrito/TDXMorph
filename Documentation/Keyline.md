@@ -180,7 +180,7 @@ Pulse **Open Editor**. The editor opens in its own window, which you can resize.
 - **Section strip:** two rows under the loop lane, sections and their subsections (see [Sections](#sections)).
 - **Graph:** each parameter is a line, and each diamond along the top is a key. The coloured line is the one you are working on; click a name on the left to pick another.
 - **Ruler** (bottom): minutes and seconds; in bars and beats, bars and beats with minutes and seconds under them.
-- **Status bar** (very bottom): tells you when something is wrong, and lists the mouse moves for the graph. The version is on its right. Hover over any button for a short tip.
+- **Status bar** (very bottom): tells you when something is wrong, and lists the mouse moves for the graph (turn those off with **Show usage hints** in the settings menu). The version is on its right. Hover over any button for a short tip.
 
 What you see on the graph is exactly what plays.
 
@@ -440,6 +440,7 @@ Each page is split into sections, in the order the parameter dialog shows them.
 | `Grid` | Menu | The grid keys, points and the playhead snap to: **Adaptive** (follows the zoom: a note step, or seconds on a seconds timeline), a note value (`1 Bar` to `1/32`; `1/4` = one beat) or seconds (`1 s` to `0.1 s`, through the tempo map). |
 | `Triplet` | Toggle | Note steps times 2/3. |
 | `Snap` | Toggle | Snap to the Grid. Off, or **Alt** held in the editor, places freely. |
+| `Hints` | Toggle | Usage Hints: the mouse and key hints on the editor's status bar. On by default; turn it off once you know the controls (also **Show usage hints** in the editor's settings menu). |
 | **Keys** | | |
 | `Selectedkey` | Int | The selected key's id. Setting it selects that key. |
 | `Keyall` | Toggle | Store and Update key every channel. Off (the default): only the channels you moved, plus any not keyed yet. |
